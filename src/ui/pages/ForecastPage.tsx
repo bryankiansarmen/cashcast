@@ -13,6 +13,7 @@ import ExplainPanel from "../components/ExplainPanel";
 import FileDropzone from "../components/FileDropzone";
 import ForecastSection from "../components/ForecastSection";
 import ImportReport from "../components/ImportReport";
+import PageHeader, { type PageSection } from "../components/PageHeader";
 
 // Local calendar date as YYYY-MM-DD (the en-CA locale prints ISO order).
 const todayIso = () => new Date().toLocaleDateString("en-CA");
@@ -46,10 +47,21 @@ export default function ForecastPage({
     report?.kind === kind ? (report.ok ? "success" : "error") : undefined;
   // Sample data keeps its fixed date; a first import defaults to today, later imports keep the chosen date.
   const importAsOf = state.source === "sample" ? todayIso() : state.asOf;
+  const hasInvoices = state.invoices.length > 0;
+  const sections: PageSection[] = [
+    { id: "data", label: "Data" },
+    ...(hasInvoices ? [{ id: "forecast", label: "13-week forecast" }] : []),
+    { id: "assumptions", label: "Assumptions" },
+    { id: "aging", label: "Aging" },
+  ];
 
   return (
     <div className="page">
-      <h1>Forecast</h1>
+      <PageHeader
+        title="Forecast"
+        lede="When your open receivables are likely to turn into cash over the next 13 weeks, with every figure explained."
+        sections={sections}
+      />
       {state.storageUnavailable && storageNoticeOpen && (
         <Banner
           kind="info"
@@ -65,44 +77,55 @@ export default function ForecastPage({
           file below.
         </Banner>
       )}
-      <Card title="Data">
-        <p>
-          {state.invoices.length} invoices as of {state.asOf}
-          {state.history.length > 0 && `, with ${state.history.length} paid invoices of history`}.
-        </p>
-        <AsOfControl
-          value={state.asOf}
-          locked={state.source === "sample"}
-          onChange={(asOf) => dispatch({ type: "setAsOf", asOf })}
-        />
-        <div className="drop-grid">
-          <FileDropzone
-            label="AR aging CSV"
-            maxBytes={MAX_UPLOAD_BYTES}
-            oversizeMessage={oversizeMessage}
-            status={statusFor("ar")}
-            onText={(text, fileName) =>
-              dispatch({ type: "importArAging", text, fileName, asOf: importAsOf })
-            }
-            onReject={(message, fileName) =>
-              dispatch({ type: "importRejected", kind: "ar", fileName, message })
-            }
-          />
-          <FileDropzone
-            label="Payment history CSV (optional)"
-            maxBytes={MAX_UPLOAD_BYTES}
-            oversizeMessage={oversizeMessage}
-            status={statusFor("history")}
-            onText={(text, fileName) => dispatch({ type: "importHistory", text, fileName })}
-            onReject={(message, fileName) =>
-              dispatch({ type: "importRejected", kind: "history", fileName, message })
-            }
-          />
+      <Card
+        id="data"
+        title="Data"
+        description="Import an AR aging report, and optionally your payment history to learn how late each customer pays."
+      >
+        <div className="data-panel">
+          <div className="stack">
+            <p className="data-summary">
+              {state.invoices.length} invoices as of {state.asOf}
+              {state.history.length > 0 &&
+                `, with ${state.history.length} paid invoices of history`}
+              .
+            </p>
+            <AsOfControl
+              value={state.asOf}
+              locked={state.source === "sample"}
+              onChange={(asOf) => dispatch({ type: "setAsOf", asOf })}
+            />
+          </div>
+          <div className="drop-grid">
+            <FileDropzone
+              label="AR aging CSV"
+              maxBytes={MAX_UPLOAD_BYTES}
+              oversizeMessage={oversizeMessage}
+              status={statusFor("ar")}
+              onText={(text, fileName) =>
+                dispatch({ type: "importArAging", text, fileName, asOf: importAsOf })
+              }
+              onReject={(message, fileName) =>
+                dispatch({ type: "importRejected", kind: "ar", fileName, message })
+              }
+            />
+            <FileDropzone
+              label="Payment history CSV (optional)"
+              maxBytes={MAX_UPLOAD_BYTES}
+              oversizeMessage={oversizeMessage}
+              status={statusFor("history")}
+              onText={(text, fileName) => dispatch({ type: "importHistory", text, fileName })}
+              onReject={(message, fileName) =>
+                dispatch({ type: "importRejected", kind: "history", fileName, message })
+              }
+            />
+          </div>
         </div>
       </Card>
       {report && <ImportReport report={report} />}
-      {state.invoices.length > 0 && (
+      {hasInvoices && (
         <ForecastSection
+          id="forecast"
           view={forecast}
           onSelectScenario={(scenario) => dispatch({ type: "selectScenario", scenario })}
           onExplain={setExplainId}
@@ -110,12 +133,14 @@ export default function ForecastPage({
         />
       )}
       <AssumptionEditor state={state} dispatch={dispatch} onExplain={setExplainId} />
-      <AgingSummary
-        view={aging}
-        onLoadSample={() => dispatch({ type: "loadSample" })}
-        onExplain={setExplainId}
-        openId={explainId}
-      />
+      <div id="aging" tabIndex={-1}>
+        <AgingSummary
+          view={aging}
+          onLoadSample={() => dispatch({ type: "loadSample" })}
+          onExplain={setExplainId}
+          openId={explainId}
+        />
+      </div>
       {explainId && (
         <ExplainPanel
           view={explainView(explainId, {

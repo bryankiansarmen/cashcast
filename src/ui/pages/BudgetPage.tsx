@@ -12,6 +12,7 @@ import ExplainPanel from "../components/ExplainPanel";
 import FileDropzone from "../components/FileDropzone";
 import ImportReport from "../components/ImportReport";
 import MetricCard from "../components/MetricCard";
+import PageHeader, { type PageSection } from "../components/PageHeader";
 import RulesEditor from "../components/RulesEditor";
 import UncategorizedQueue from "../components/UncategorizedQueue";
 
@@ -40,17 +41,34 @@ export default function BudgetPage({
     />
   );
 
+  const sections: PageSection[] = view.isEmpty
+    ? []
+    : [
+        { id: "data", label: "Data" },
+        { id: "targets", label: "Targets" },
+        { id: "uncategorized", label: "Uncategorized" },
+        { id: "rules", label: "Rules" },
+      ];
+
   return (
     <div className="page">
-      <h1>Budget</h1>
+      <PageHeader
+        title="Budget"
+        lede="Compare each month's spending with your targets and see which categories drive the difference."
+        sections={sections}
+      />
       {state.txSource === "sample" && (
         <Banner kind="info">
           Showing sample transactions: a fictional business, July to September 2026. Import your own
           file below.
         </Banner>
       )}
-      <Card title="Data">
-        <p>
+      <Card
+        id="data"
+        title="Data"
+        description="Import a transactions CSV. Categories come from the file, or from your rules below."
+      >
+        <p className="data-summary">
           {state.transactions.length} transactions across {view.months.length}{" "}
           {view.months.length === 1 ? "month" : "months"}.
         </p>
@@ -124,7 +142,20 @@ export default function BudgetPage({
               "Categories with no target",
             )}
           </div>
-          <Card title={`Spending against targets, ${view.monthLabel}`}>
+          <Card
+            id="targets"
+            title={`Spending against targets, ${view.monthLabel}`}
+            description="Type a monthly target for any category. Status updates as you type."
+            actions={
+              <button
+                type="button"
+                className="btn"
+                onClick={() => dispatch({ type: "resetBudgetTargets" })}
+              >
+                Reset targets to the sample
+              </button>
+            }
+          >
             <div className="stack">
               <BudgetTable
                 view={view}
@@ -133,22 +164,19 @@ export default function BudgetPage({
                 onExplain={setExplainId}
               />
               <p className="hint">{ROUNDING_FOOTNOTE}</p>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => dispatch({ type: "resetBudgetTargets" })}
-              >
-                Reset targets to the sample
-              </button>
             </div>
           </Card>
-          <UncategorizedQueue view={view} dispatch={dispatch} onExplain={setExplainId} />
-          <RulesEditor
-            rules={state.rules}
-            errors={state.ruleErrors}
-            dispatch={dispatch}
-            onExplain={setExplainId}
-          />
+          <div id="uncategorized" tabIndex={-1}>
+            <UncategorizedQueue view={view} dispatch={dispatch} onExplain={setExplainId} />
+          </div>
+          <div id="rules" tabIndex={-1}>
+            <RulesEditor
+              rules={state.rules}
+              errors={state.ruleErrors}
+              dispatch={dispatch}
+              onExplain={setExplainId}
+            />
+          </div>
           <datalist id="category-options">
             {view.categories.map((c) => (
               <option key={c} value={c} />

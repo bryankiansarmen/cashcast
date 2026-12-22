@@ -50,177 +50,11 @@ export default function AssumptionEditor({
   ));
 
   return (
-    <Card title="Assumptions">
-      <div className="stack">
-        <p className="hint">
-          Collection curves give the share of an invoice paid in each week after it is due (for
-          current invoices, after the due week). Percentages in a curve may add up to at most 100%;
-          the rest is treated as not collected within 13 weeks.
-        </p>
-
-        <div className="table-scroll" role="region" aria-label="Collection curves" tabIndex={0}>
-          <table className="table">
-            <caption className="sr-only">Collection curves, percent paid by week</caption>
-            <thead>
-              <tr>
-                <th scope="col">Days past due</th>
-                {Array.from({ length: 13 }, (_, i) => (
-                  <th key={i} scope="col" className="num">
-                    W{i + 1}
-                  </th>
-                ))}
-                <th scope="col" className="num">
-                  Total
-                  <button
-                    type="button"
-                    className="th-explain"
-                    data-explain-id="assumptions.curveTotal"
-                    aria-label="How the curve total is calculated"
-                    onClick={() => onExplain("assumptions.curveTotal")}
-                  >
-                    ?
-                  </button>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {view.curves.map((c) => (
-                <tr key={c.id}>
-                  <th scope="row">{c.label}</th>
-                  {c.values.map((v, i) => {
-                    const key = `curve.${c.id}.${i}`;
-                    return (
-                      <td key={i}>
-                        <input
-                          className="cell-input"
-                          {...field(key, v, `${c.label} curve, week ${i + 1} (%)`, (text) => ({
-                            type: "setCurve",
-                            bucket: c.id,
-                            index: i,
-                            text,
-                          }))}
-                        />
-                      </td>
-                    );
-                  })}
-                  <td className="num" aria-label={`${c.label} curve total`}>
-                    {c.sum}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="table-scroll" role="region" aria-label="Scenario parameters" tabIndex={0}>
-          <table className="table">
-            <caption className="sr-only">Scenario parameters</caption>
-            <thead>
-              <tr>
-                <th scope="col">Scenario</th>
-                <th scope="col">Collection factor</th>
-                <th scope="col">Extra delay (weeks)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {view.scenarios.map((s) => (
-                <tr key={s.id}>
-                  <th scope="row">{s.label}</th>
-                  <td>
-                    <input
-                      className="cell-input"
-                      {...field(
-                        `scenario.${s.id}.factor`,
-                        s.factor,
-                        `${s.label} collection factor`,
-                        (text) => ({
-                          type: "setScenarioParams",
-                          scenario: s.id,
-                          field: "factor",
-                          text,
-                        }),
-                      )}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      className="cell-input"
-                      {...field(
-                        `scenario.${s.id}.extraDelayWeeks`,
-                        s.extraDelayWeeks,
-                        `${s.label} extra delay in weeks`,
-                        (text) => ({
-                          type: "setScenarioParams",
-                          scenario: s.id,
-                          field: "extraDelayWeeks",
-                          text,
-                        }),
-                      )}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="table-scroll" role="region" aria-label="Customer adjustments" tabIndex={0}>
-          <table className="table">
-            <caption className="sr-only">Customer adjustments</caption>
-            <thead>
-              <tr>
-                <th scope="col">Customer</th>
-                <th scope="col">Derived delay</th>
-                <th scope="col">Delay override (weeks)</th>
-                <th scope="col">Reliability (%)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {view.customers.map((c) => (
-                <tr key={c.key}>
-                  <th scope="row">{c.name}</th>
-                  <td>{c.derivedNote}</td>
-                  <td>
-                    <input
-                      className="cell-input"
-                      placeholder="derived"
-                      {...field(
-                        `customer.${c.key}.delayWeeks`,
-                        c.delayText,
-                        `${c.name} delay override in weeks`,
-                        (text) => ({
-                          type: "setCustomer",
-                          key: c.key,
-                          field: "delayWeeks",
-                          text,
-                        }),
-                      )}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      className="cell-input"
-                      placeholder="100"
-                      {...field(
-                        `customer.${c.key}.reliability`,
-                        c.reliabilityText,
-                        `${c.name} reliability (%)`,
-                        (text) => ({
-                          type: "setCustomer",
-                          key: c.key,
-                          field: "reliability",
-                          text,
-                        }),
-                      )}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {messages}
+    <Card
+      id="assumptions"
+      title="Assumptions"
+      description="Change how quickly invoices are paid. The forecast updates as you type, and your changes are saved in this browser."
+      actions={
         <button
           type="button"
           className="btn"
@@ -231,6 +65,198 @@ export default function AssumptionEditor({
         >
           Reset assumptions to defaults
         </button>
+      }
+    >
+      <div className="stack stack-lg">
+        <div className="subsection">
+          <h3>Collection curves</h3>
+          <p className="hint">
+            The share of an invoice paid in each week after it is due (for current invoices, after
+            the due week). A curve may add up to at most 100%; the rest is treated as not collected
+            within 13 weeks.
+          </p>
+
+          <div className="table-scroll" role="region" aria-label="Collection curves" tabIndex={0}>
+            <table className="table">
+              <caption className="sr-only">Collection curves, percent paid by week</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Days past due</th>
+                  {Array.from({ length: 13 }, (_, i) => (
+                    <th key={i} scope="col" className="num">
+                      W{i + 1}
+                    </th>
+                  ))}
+                  <th scope="col" className="num">
+                    Total
+                    <button
+                      type="button"
+                      className="th-explain"
+                      data-explain-id="assumptions.curveTotal"
+                      aria-label="How the curve total is calculated"
+                      onClick={() => onExplain("assumptions.curveTotal")}
+                    >
+                      ?
+                    </button>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {view.curves.map((c) => (
+                  <tr key={c.id}>
+                    <th scope="row">{c.label}</th>
+                    {c.values.map((v, i) => {
+                      const key = `curve.${c.id}.${i}`;
+                      return (
+                        <td key={i}>
+                          <input
+                            className="cell-input"
+                            {...field(key, v, `${c.label} curve, week ${i + 1} (%)`, (text) => ({
+                              type: "setCurve",
+                              bucket: c.id,
+                              index: i,
+                              text,
+                            }))}
+                          />
+                        </td>
+                      );
+                    })}
+                    <td className="num" aria-label={`${c.label} curve total`}>
+                      {c.sum}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="subsection">
+          <h3>Scenarios</h3>
+          <p className="hint">
+            A collection factor scales what is collected; extra delay pushes every payment later.
+          </p>
+          <div className="table-scroll" role="region" aria-label="Scenario parameters" tabIndex={0}>
+            <table className="table">
+              <caption className="sr-only">Scenario parameters</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Scenario</th>
+                  <th scope="col">Collection factor</th>
+                  <th scope="col">Extra delay (weeks)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {view.scenarios.map((s) => (
+                  <tr key={s.id}>
+                    <th scope="row">{s.label}</th>
+                    <td>
+                      <input
+                        className="cell-input"
+                        {...field(
+                          `scenario.${s.id}.factor`,
+                          s.factor,
+                          `${s.label} collection factor`,
+                          (text) => ({
+                            type: "setScenarioParams",
+                            scenario: s.id,
+                            field: "factor",
+                            text,
+                          }),
+                        )}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        className="cell-input"
+                        {...field(
+                          `scenario.${s.id}.extraDelayWeeks`,
+                          s.extraDelayWeeks,
+                          `${s.label} extra delay in weeks`,
+                          (text) => ({
+                            type: "setScenarioParams",
+                            scenario: s.id,
+                            field: "extraDelayWeeks",
+                            text,
+                          }),
+                        )}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="subsection">
+          <h3>Customers</h3>
+          <p className="hint">
+            Leave a field blank to use the delay derived from payment history and full reliability.
+          </p>
+          <div
+            className="table-scroll"
+            role="region"
+            aria-label="Customer adjustments"
+            tabIndex={0}
+          >
+            <table className="table">
+              <caption className="sr-only">Customer adjustments</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Customer</th>
+                  <th scope="col">Derived delay</th>
+                  <th scope="col">Delay override (weeks)</th>
+                  <th scope="col">Reliability (%)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {view.customers.map((c) => (
+                  <tr key={c.key}>
+                    <th scope="row">{c.name}</th>
+                    <td>{c.derivedNote}</td>
+                    <td>
+                      <input
+                        className="cell-input"
+                        placeholder="derived"
+                        {...field(
+                          `customer.${c.key}.delayWeeks`,
+                          c.delayText,
+                          `${c.name} delay override in weeks`,
+                          (text) => ({
+                            type: "setCustomer",
+                            key: c.key,
+                            field: "delayWeeks",
+                            text,
+                          }),
+                        )}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        className="cell-input"
+                        placeholder="100"
+                        {...field(
+                          `customer.${c.key}.reliability`,
+                          c.reliabilityText,
+                          `${c.name} reliability (%)`,
+                          (text) => ({
+                            type: "setCustomer",
+                            key: c.key,
+                            field: "reliability",
+                            text,
+                          }),
+                        )}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {messages}
       </div>
     </Card>
   );

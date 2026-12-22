@@ -11,7 +11,7 @@ export default function AsOfControl({ value, locked, onChange }: Props) {
   const hint = useId();
   return (
     <div className="stack">
-      <label>
+      <label className="date-field">
         As-of date{" "}
         <input
           type="date"

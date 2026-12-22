@@ -82,7 +82,7 @@ export default function AgingSummary({
   }
   return (
     <div className="page">
-      <div className="metric-grid">
+      <div className="metric-grid metric-grid-2">
         <MetricCard
           label="Total open AR"
           value={formatCurrency(view.totalOpenCents)}

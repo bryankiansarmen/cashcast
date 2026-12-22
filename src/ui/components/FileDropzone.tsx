@@ -46,7 +46,7 @@ export default function FileDropzone({
 
   return (
     <div
-      className={`dropzone${dragging ? " dropzone-over" : ""}`}
+      className={`dropzone${dragging ? " dropzone-over" : ""}${file && status ? ` dropzone-${status}` : ""}`}
       onDragOver={(e) => {
         e.preventDefault();
         setDragging(true);
@@ -54,7 +54,19 @@ export default function FileDropzone({
       onDragLeave={() => setDragging(false)}
       onDrop={onDrop}
     >
-      <div>{label}</div>
+      <div className="dropzone-head">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z M14 3v5h5 M12 17v-6 M9.5 13.5 12 11l2.5 2.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        {label}
+      </div>
       <button
         type="button"
         className="btn"

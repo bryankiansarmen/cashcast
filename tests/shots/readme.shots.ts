@@ -5,9 +5,9 @@ const OUT = "docs/screenshots";
 test("readme screenshots", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".recharts-line-curve")).toHaveCount(3);
-  // From the reconciliation indicator down to the chart key.
-  const top = (await page.locator(".recon").boundingBox())!;
-  const cards = (await page.locator(".metric-grid").first().boundingBox())!;
+  // From the forecast's summary cards (the reconciliation indicator sits in the chart card's header) down to the chart key.
+  const cards = (await page.locator(".metric-grid-hero").boundingBox())!;
+  const top = cards;
   const key = (await page.locator(".chart-legend").boundingBox())!;
   await page.screenshot({
     path: `${OUT}/forecast.png`,

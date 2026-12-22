@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { createElement as h } from "react";
 import { renderToStaticMarkup as render } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -210,7 +211,8 @@ describe("design tokens only", () => {
     readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
       e.isDirectory() ? files(`${dir}/${e.name}`) : [`${dir}/${e.name}`],
     );
-  const root = new URL("../../src/ui", import.meta.url).pathname;
+  // fileURLToPath, not URL.pathname: pathname keeps %20 and a leading slash before the drive letter on Windows.
+  const root = fileURLToPath(new URL("../../src/ui", import.meta.url));
 
   it("has no hard-coded colours in components or app.css (tokens.css defines them)", () => {
     const offenders = files(root)
